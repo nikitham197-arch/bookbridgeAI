@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookBridge AI | Learning Without Limits</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <div class="brand">BookBridge<span>AI</span></div>
+        <div class="tagline">Learning Without Limits</div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="eyebrow">AI-POWERED EDUCATIONAL RESOURCE MATCHING</p>
+            <h1>Every book deserves<br>a <span>second chapter.</span></h1>
+            <p class="intro">
+                Find relevant learning materials through intelligent
+                recommendations. Making education more accessible,
+                one book at a time.
+            </p>
+        </section>
+
+        <section class="search-card">
+            <h2>Find your learning resources</h2>
+            <p>Tell BookBridge what you're looking for.</p>
+
+            <form method="POST">
+                <label for="query">Describe the book or subject you need</label>
+                <textarea
+                    id="query"
+                    name="query"
+                    rows="3"
+                    placeholder="Example: I need a Class 11 CBSE mathematics reference book for algebra and exam practice."
+                    required>{{ search_query }}</textarea>
+
+                <button type="submit">Find My Recommendations →</button>
+            </form>
+        </section>
+
+        {% if message %}
+            <div class="message">{{ message }}</div>
+        {% endif %}
+
+        {% if recommendations %}
+            <section class="results">
+                <p class="eyebrow">YOUR RESULTS</p>
+                <h2>Recommended learning materials</h2>
+                <p class="result-intro">
+                    Ranked by similarity to your request using our
+                    machine-learning recommendation model.
+                </p>
+
+                {% for book in recommendations %}
+                    <article class="book-card">
+                        <div>
+                            <span class="subject">{{ book.subject }}</span>
+                            <h3>{{ book.title }}</h3>
+                            <p>
+                                Class {{ book["class"] }} · {{ book.board }}
+                            </p>
+                            <p class="description">
+                                {{ book.description }}
+                            </p>
+                        </div>
+                        <div class="score">
+                            <strong>{{ book.similarity }}%</strong>
+                            <span>Text similarity</span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        <section class="how">
+            <h2>How BookBridge AI works</h2>
+            <div class="steps">
+                <div>
+                    <strong>01</strong>
+                    <h3>Understand</h3>
+                    <p>Processes the student's learning requirements.</p>
+                </div>
+                <div>
+                    <strong>02</strong>
+                    <h3>Compare</h3>
+                    <p>Uses TF-IDF and cosine similarity to compare book descriptions.</p>
+                </div>
+                <div>
+                    <strong>03</strong>
+                    <h3>Recommend</h3>
+                    <p>Ranks and displays the most relevant available materials.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="brand">BookBridge<span>AI</span></div>
+        <p>Connecting learners. Reusing knowledge. Building opportunity.</p>
+        <small>Educational AI project · Class 11</small>
+    </footer>
+
+</body>
+</html>

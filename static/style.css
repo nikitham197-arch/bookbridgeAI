@@ -1,0 +1,270 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f8f5;
+    color: #20342e;
+    line-height: 1.6;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 9%;
+    background: white;
+    border-bottom: 1px solid #e8ece8;
+}
+
+.brand {
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: -1px;
+}
+
+.brand span {
+    color: #39836b;
+}
+
+.tagline {
+    color: #718078;
+    font-size: 13px;
+}
+
+main {
+    max-width: 1000px;
+    margin: auto;
+    padding: 55px 22px;
+}
+
+.hero {
+    text-align: center;
+    padding: 35px 0 45px;
+}
+
+.eyebrow {
+    color: #39836b;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(38px, 7vw, 62px);
+    line-height: 1.12;
+    margin-bottom: 20px;
+}
+
+h1 span {
+    color: #39836b;
+}
+
+.intro {
+    max-width: 590px;
+    margin: auto;
+    color: #718078;
+}
+
+.search-card {
+    max-width: 700px;
+    margin: 0 auto 55px;
+    background: white;
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(30, 60, 45, 0.06);
+}
+
+.search-card h2,
+.results h2,
+.how h2 {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.search-card > p,
+.result-intro {
+    color: #718078;
+    margin-bottom: 23px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dce5df;
+    border-radius: 9px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    outline-color: #39836b;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 16px;
+    background: #286c56;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1e5442;
+}
+
+.results {
+    margin-bottom: 60px;
+}
+
+.book-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: white;
+    border: 1px solid #e7ece8;
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 14px;
+}
+
+.subject {
+    color: #39836b;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.book-card h3 {
+    font-size: 18px;
+    margin: 5px 0;
+}
+
+.book-card p {
+    color: #718078;
+    font-size: 13px;
+}
+
+.description {
+    margin-top: 8px;
+    max-width: 550px;
+}
+
+.score {
+    min-width: 100px;
+    text-align: center;
+    background: #edf5ef;
+    padding: 13px;
+    border-radius: 10px;
+}
+
+.score strong {
+    display: block;
+    font-size: 21px;
+    color: #286c56;
+}
+
+.score span {
+    font-size: 10px;
+    color: #718078;
+}
+
+.message {
+    background: #fff4df;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+.how {
+    padding: 35px 0;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.steps div {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+}
+
+.steps strong {
+    color: #39836b;
+    font-size: 13px;
+}
+
+.steps h3 {
+    margin: 8px 0;
+}
+
+.steps p {
+    color: #718078;
+    font-size: 13px;
+}
+
+footer {
+    background: #203a31;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+footer p {
+    color: #d0ddd5;
+    margin: 8px 0;
+    font-size: 13px;
+}
+
+footer small {
+    color: #a8b9af;
+}
+
+footer .brand span {
+    color: #83c4a5;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 18px;
+    }
+
+    .tagline {
+        font-size: 11px;
+    }
+
+    .search-card {
+        padding: 22px;
+    }
+
+    .book-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+    }
+}

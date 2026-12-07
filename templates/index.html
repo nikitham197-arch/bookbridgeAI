@@ -1,108 +1,463 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BookBridge AI | Learning Without Limits</title>
+    <title>BookBridge AI | CBSE Book Discovery</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        /* Book preference selector */
+        #preferenceSelect {
+            min-width: 0;
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #dce5dd;
+            border-radius: 9px;
+            font-size: 14px;
+            background: #fff;
+            color: #233b32;
+        }
+
+        #preferenceSelect:focus {
+            outline: none;
+            border-color: #448e69;
+            box-shadow: 0 0 0 3px rgba(68, 142, 105, .1);
+        }
+
+        /* Book cards and circular match indicator */
+        .book-card.book-card-with-match {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .book-card-with-match .book-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .book-type {
+            display: inline-block;
+            margin: 0 0 9px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #edf4ee;
+            color: #28704e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .match-circle {
+            --match: 0%;
+            width: 82px;
+            height: 82px;
+            min-width: 82px;
+            border-radius: 50%;
+            background: conic-gradient(#39865d var(--match), #e5eee7 0);
+            display: grid;
+            place-items: center;
+            position: relative;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .match-circle::before {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        .match-circle-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.1;
+        }
+
+        .match-number {
+            color: #28704e;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .match-label {
+            color: #64756b;
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 4px;
+            letter-spacing: .3px;
+        }
+
+        .book-card-with-match .book-details h3 {
+            overflow-wrap: anywhere;
+        }
+
+        .book-card-with-match .book-details p {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 520px) {
+            .book-card.book-card-with-match {
+                gap: 12px;
+            }
+
+            .match-circle {
+                width: 70px;
+                height: 70px;
+                min-width: 70px;
+            }
+
+            .match-circle::before {
+                inset: 6px;
+            }
+
+            .match-number {
+                font-size: 16px;
+            }
+
+            .match-label {
+                font-size: 9px;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <header>
-        <div class="brand">BookBridge<span>AI</span></div>
-        <div class="tagline">Learning Without Limits</div>
-    </header>
+<header>
+    <a class="brand" href="/">BookBridge<span> AI</span></a>
+    <span class="status">● CBSE book discovery</span>
+</header>
 
-    <main>
-        <section class="hero">
-            <p class="eyebrow">AI-POWERED EDUCATIONAL RESOURCE MATCHING</p>
-            <h1>Every book deserves<br>a <span>second chapter.</span></h1>
-            <p class="intro">
-                Find relevant learning materials through intelligent
-                recommendations. Making education more accessible,
-                one book at a time.
-            </p>
-        </section>
+<main>
+    <section class="hero">
+        <p class="eyebrow">YOUR LEARNING RESOURCE DISCOVERY PLATFORM</p>
+        <h1>Every book deserves<br>a <span>second chapter.</span></h1>
+        <p>Discover NCERT textbooks and supplementary reference books
+           for CBSE Classes 9, 10, 11 and 12.</p>
+    </section>
 
-        <section class="search-card">
-            <h2>Find your learning resources</h2>
-            <p>Tell BookBridge what you're looking for.</p>
+    <section class="search-panel">
+        <h2>Find your learning resources</h2>
+        <p>Select your class, subject and the type of book you prefer.</p>
 
-            <form method="POST">
-                <label for="query">Describe the book or subject you need</label>
-                <textarea
-                    id="query"
-                    name="query"
-                    rows="3"
-                    placeholder="Example: I need a Class 11 CBSE mathematics reference book for algebra and exam practice."
-                    required>{{ search_query }}</textarea>
+        <form id="searchForm">
+            <select id="classSelect" aria-label="Choose class">
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+                <option value="11" selected>Class 11</option>
+                <option value="12">Class 12</option>
+            </select>
 
-                <button type="submit">Find My Recommendations →</button>
-            </form>
-        </section>
+            <select id="subjectSelect" aria-label="Choose subject"></select>
 
-        {% if message %}
-            <div class="message">{{ message }}</div>
-        {% endif %}
+            <select id="preferenceSelect" aria-label="Choose preferred book type" required>
+                <option value="" selected disabled>Choose book preference</option>
+                <option value="NCERT">NCERT textbooks</option>
+                <option value="Reference">Reference books</option>
+            </select>
 
-        {% if recommendations %}
-            <section class="results">
-                <p class="eyebrow">YOUR RESULTS</p>
-                <h2>Recommended learning materials</h2>
-                <p class="result-intro">
-                    Ranked by similarity to your request using our
-                    machine-learning recommendation model.
-                </p>
+            <button type="submit">Show Recommended Books →</button>
+        </form>
+    </section>
 
-                {% for book in recommendations %}
-                    <article class="book-card">
-                        <div>
-                            <span class="subject">{{ book.subject }}</span>
-                            <h3>{{ book.title }}</h3>
-                            <p>
-                                Class {{ book["class"] }} · {{ book.board }}
-                            </p>
-                            <p class="description">
-                                {{ book.description }}
-                            </p>
-                        </div>
-                        <div class="score">
-                            <strong>{{ book.similarity }}%</strong>
-                            <span>Text similarity</span>
-                        </div>
-                    </article>
-                {% endfor %}
-            </section>
-        {% endif %}
-
-        <section class="how">
-            <h2>How BookBridge AI works</h2>
-            <div class="steps">
-                <div>
-                    <strong>01</strong>
-                    <h3>Understand</h3>
-                    <p>Processes the student's learning requirements.</p>
-                </div>
-                <div>
-                    <strong>02</strong>
-                    <h3>Compare</h3>
-                    <p>Uses TF-IDF and cosine similarity to compare book descriptions.</p>
-                </div>
-                <div>
-                    <strong>03</strong>
-                    <h3>Recommend</h3>
-                    <p>Ranks and displays the most relevant available materials.</p>
-                </div>
+    <section class="results-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">DISCOVER</p>
+                <h2>Book recommendations</h2>
             </div>
-        </section>
-    </main>
+            <span id="resultCount"></span>
+        </div>
 
-    <footer>
-        <div class="brand">BookBridge<span>AI</span></div>
-        <p>Connecting learners. Reusing knowledge. Building opportunity.</p>
-        <small>Educational AI project · Class 11</small>
-    </footer>
+        <div id="recommendations" class="book-grid">
+            <p class="empty-state">
+                Choose a class, subject and book preference to discover books.
+            </p>
+        </div>
+    </section>
+
+    <section class="chat-panel">
+        <div class="chat-heading">
+            <div class="assistant-icon">B</div>
+            <div>
+                <h2>BookBridge Assistant</h2>
+                <p>CBSE book discovery assistant</p>
+            </div>
+            <span class="online">ONLINE</span>
+        </div>
+
+        <p style="margin-top:18px;">
+            The assistant uses the same class, subject and book preference selected above.
+            Choose NCERT or Reference Books before chatting.
+        </p>
+
+        <div id="chatMessages" class="chat-messages">
+            <div class="message bot-message">
+                Hello! Welcome to BookBridge.
+                Tell me a topic, book title or author, and I'll find
+                matching resources for your selected class and subject.
+            </div>
+        </div>
+
+        <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text"
+                placeholder="Ask about a topic or book..."
+                maxlength="200" required>
+            <button id="sendButton" type="submit">Send ↑</button>
+        </form>
+
+        <p class="chat-note">
+            Your selected book type receives a higher match score, while other
+            available types may still appear lower in the results. Match percentages
+            are recommendation scores, not guarantees of quality. Reference books
+            are supplementary. This starter catalogue does not confirm second-hand
+            availability.
+        </p>
+    </section>
+</main>
+
+<footer>
+    <h3>BookBridge AI</h3>
+    <p>Connecting learners. Reusing knowledge. Building opportunity.</p>
+    <small>Student educational project · Class 11</small>
+</footer>
+
+<script>
+"use strict";
+
+const subjectsByClass = {
+    "9": [
+        "All subjects", "Mathematics", "Science",
+        "Social Science", "English", "Artificial Intelligence"
+    ],
+    "10": [
+        "All subjects", "Mathematics", "Science",
+        "Social Science", "English", "Artificial Intelligence"
+    ],
+    "11": [
+        "All subjects", "Accountancy", "Business Studies",
+        "Economics", "Mathematics", "Physics", "Chemistry",
+        "Biology", "Artificial Intelligence"
+    ],
+    "12": [
+        "All subjects", "Accountancy", "Business Studies",
+        "Economics", "Mathematics", "Physics", "Chemistry",
+        "Biology", "History", "Political Science", "Geography",
+        "Artificial Intelligence"
+    ]
+};
+
+const classSelect = document.getElementById("classSelect");
+const subjectSelect = document.getElementById("subjectSelect");
+const preferenceSelect = document.getElementById("preferenceSelect");
+const searchForm = document.getElementById("searchForm");
+const recommendations = document.getElementById("recommendations");
+const resultCount = document.getElementById("resultCount");
+
+const chatMessages = document.getElementById("chatMessages");
+const chatForm = document.getElementById("chatForm");
+const chatInput = document.getElementById("chatInput");
+const sendButton = document.getElementById("sendButton");
+
+function updateSubjects() {
+    const subjects = subjectsByClass[classSelect.value] || ["All subjects"];
+    subjectSelect.replaceChildren();
+
+    subjects.forEach(subject => {
+        const option = document.createElement("option");
+        option.value = subject;
+        option.textContent = subject;
+        subjectSelect.appendChild(option);
+    });
+}
+
+classSelect.addEventListener("change", updateSubjects);
+updateSubjects();
+
+function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "message " + type;
+    message.textContent = text;
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function createMatchCircle(value) {
+    const numericScore = Number(value);
+    const safeScore = Number.isFinite(numericScore)
+        ? Math.max(0, Math.min(100, numericScore))
+        : 0;
+
+    const circle = document.createElement("div");
+    circle.className = "match-circle";
+    circle.style.setProperty("--match", safeScore + "%");
+    circle.setAttribute("role", "img");
+    circle.setAttribute("aria-label", "Match score " + Math.round(safeScore) + " percent");
+
+    const content = document.createElement("div");
+    content.className = "match-circle-content";
+
+    const number = document.createElement("span");
+    number.className = "match-number";
+    number.textContent = Math.round(safeScore) + "%";
+
+    const label = document.createElement("span");
+    label.className = "match-label";
+    label.textContent = "MATCH";
+
+    content.append(number, label);
+    circle.appendChild(content);
+
+    return circle;
+}
+
+function showBooks(books) {
+    recommendations.replaceChildren();
+    resultCount.textContent = books.length + " results";
+
+    if (!books.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent =
+            "No matching books in this part of the catalogue yet. Try another subject or preference.";
+        recommendations.appendChild(empty);
+        return;
+    }
+
+    books.forEach(book => {
+        const card = document.createElement("article");
+        card.className = "book-card book-card-with-match";
+
+        const details = document.createElement("div");
+        details.className = "book-details";
+
+        const type = document.createElement("p");
+        type.className = "book-type";
+        type.textContent = book.type || "Learning resource";
+
+        const title = document.createElement("h3");
+        title.textContent = book.title || "Untitled book";
+
+        const author = document.createElement("p");
+        author.textContent = "Author / Publisher: " + (book.author || "Not listed");
+
+        const info = document.createElement("p");
+        info.textContent =
+            "Class " + (book.class || "") + " · " + (book.subject || "");
+
+        const topics = document.createElement("p");
+        topics.textContent = "Related topics: " + (book.keywords || "Not listed");
+
+        details.append(type, title, author, info, topics);
+
+        const matchCircle = createMatchCircle(book.similarity);
+        card.append(details, matchCircle);
+        recommendations.appendChild(card);
+    });
+}
+
+async function searchBooks(query) {
+    recommendations.textContent = "Searching the CBSE book catalogue...";
+    resultCount.textContent = "";
+
+    try {
+        const response = await fetch("/api/recommend", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                class: classSelect.value,
+                subject: subjectSelect.value,
+                preference: preferenceSelect.value,
+                query: query
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Recommendation request failed.");
+        }
+
+        const data = await response.json();
+        showBooks(data.books || []);
+    } catch (error) {
+        recommendations.textContent =
+            "Unable to complete the search. Please try again.";
+        resultCount.textContent = "";
+    }
+}
+
+searchForm.addEventListener("submit", event => {
+    event.preventDefault();
+    searchBooks("");
+});
+
+chatForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const message = chatInput.value.trim();
+    if (!message) return;
+
+    if (!preferenceSelect.value) {
+        addMessage(
+            "Please choose NCERT textbooks or Reference books above before asking for recommendations.",
+            "bot-message"
+        );
+        return;
+    }
+
+    addMessage(message, "user-message");
+    chatInput.value = "";
+
+    sendButton.disabled = true;
+    sendButton.textContent = "...";
+
+    const typing = document.createElement("div");
+    typing.className = "message bot-message";
+    typing.textContent = "Finding matching books...";
+    chatMessages.appendChild(typing);
+
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                class: classSelect.value,
+                subject: subjectSelect.value,
+                preference: preferenceSelect.value,
+                message: message
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Chat request failed.");
+        }
+
+        const data = await response.json();
+        typing.remove();
+
+        addMessage(data.reply || "I couldn't find an answer just now.", "bot-message");
+
+        if (Array.isArray(data.books)) {
+            showBooks(data.books);
+        }
+    } catch (error) {
+        typing.remove();
+        addMessage(
+            "Sorry, I couldn't complete that search. Please try again.",
+            "bot-message"
+        );
+    } finally {
+        sendButton.disabled = false;
+        sendButton.textContent = "Send ↑";
+    }
+});
+</script>
 
 </body>
 </html>
